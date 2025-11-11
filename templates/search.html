@@ -1,0 +1,26 @@
+{%extends 'base.html'%}
+
+{%block title %}Search{%endblock%}
+
+
+{%block content%}
+
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+     <div>
+    <form action="/search" method="POST">
+        <label for="username">Enter your username:</label>
+        <input type="text" name="keyword" id="" required>
+        <input style="height: 40px; width: 100px; background-color:blue; color:white; border:none ;border-radius: 5px;" type="submit" value="Search">
+    </form>
+</div> 
+    
+    </div>
+    </div>
+  </div>
+</div>
+
+
+{%endblock%}

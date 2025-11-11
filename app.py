@@ -4,6 +4,7 @@ from werkzeug.security import generate_password_hash,check_password_hash
 from datetime import timedelta
 from flask_mail import Mail,Message
 from itsdangerous import URLSafeTimedSerializer,SignatureExpired
+import re
 
 app=Flask(__name__)
 app.secret_key='ShivajiPSPK@36'
@@ -246,5 +247,22 @@ def feedback():
     shivaji.commit()
     flash('Thanks for your feedback','success')
     return redirect('/login')
+
+@app.route('/search',methods=['GET','POST'])
+def search():
+    if request.method=='POST':
+        keyword=request.form['keyword'].strip()
+
+        if not re.match("^[a-zA-Z0-9]+$",keyword):
+            flash("invalid pattern ")
+
+        id=session['user_id']
+        search_keyword = f"%{keyword}%"
+        Cursor.execute('SELECT *FROM notess WHERE user_id = ? AND (title LIKE ? OR content LIKE ?);',(id,search_keyword,search_keyword))   
+        row=Cursor.fetchall()
+        if not row:
+            flash('No data','danger')
+        return render_template('result.html',rows1=row)
+    return render_template('search.html')
 if __name__=='__main__':
     app.run(debug=True)

@@ -27,6 +27,8 @@
             <li class="nav-item"><a class="nav-link" style="color: black;" href="{{ url_for('about') }}">About</a></li>
             <li class="nav-item"><a class="nav-link" style="color: black;" href="{{ url_for('contact') }}">Contact</a></li>
             <li class="nav-item"><a class="nav-link" style="color: black;" href="{{ url_for('logout') }}">Logout</a></li>
+            <li class="nav-item"><a class="nav-link" style="color: black;" href="{{ url_for('search') }}">Search</a></li>
+
           {% else %}
             <li class="nav-item"><a class="nav-link" style="color: black;" href="{{ url_for('login') }}">Login</a></li>
             <li class="nav-item"><a class="nav-link" style="color: black;" href="{{ url_for('register') }}">Register</a></li>
