@@ -1,0 +1,35 @@
+    .btn361{
+        height: 40px;
+        width: 200px;
+        background-color: blue;
+        color: white;
+        border: none;
+    }
+    .name12{
+        height: 30px;
+        width: 900px;
+    }
+    .login-image{
+        flex: 1px;
+        height: 400px;
+        width: 600px;
+    }
+    .login-container{
+        display:flex ;
+        align-items:center ;
+        justify-content:space-between;
+        gap: 20px;
+        
+    }
+
+    .box{
+        height: 30px;
+        width: 300px;
+    }
+  
+
+
+.navbar-custom {
+  background: linear-gradient(90deg, #2193b0, #6dd5ed);
+}
+

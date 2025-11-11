@@ -1,0 +1,51 @@
+{%extends 'base.html'%}
+
+{%block title %} Contact Page{%endblock%}
+
+{%block content %}
+<div>
+    <h2>Contact Us</h2>
+    <p>We’d love to hear from you! Reach out with any feedback or support queries.</p>
+</div>
+
+<div>
+    <p>
+        Phone:7330911406 <br>
+        email:<a href="sivajibandlamudi123@gmail.com">sivajibandlamudi123@gmail.com</a><br>
+        LinkedIn: <a href="https://www.linkedin.com/in/Shivaji BANDLAMUDI">linkedin.com/in/shivajibandlamudi</a><br>
+        GitHub: <a href="https://github.com/Sivaji036">github.com/shivajibandlamudi</a><br>
+    </p>
+    
+</div>
+
+<div class="row justify-content-left">
+  <div class="col-md-6 col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+      <div >
+    <h2>Feedback form</h2>
+    <form  method="POST" action="/feedback">
+          <div class="form-group"><br>
+            <label for="name">Enter Your Name :</label>
+            <input type="text"  name="name" placeholder="Enter your name" required>
+          </div>
+          <div class="form-group"><br>
+            <label for="email"> Enter your Email  :</label>
+            <input type="email" name="email" placeholder="Enter your email" required>
+          </div>
+          <div class="form-group"><br>
+            <label for="message"> Enter Message</label>
+            <textarea style="width: 300px;height: 50px; " name="message" rows="4" placeholder="Write your message" required></textarea>
+          </div><br>
+          <button  style="border-radius: 5px;"     type="submit" class="btn361">Send Message</button>
+        </form>
+
+
+          </div> 
+      </div>
+    </div>
+  </div>
+</div>
+
+
+{%endblock%}
