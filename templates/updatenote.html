@@ -11,11 +11,11 @@
         <form method="POST">
           <div class="mb-3">
             <label class="form-label">Title</label>
-            <input name="title" class="form-control" value="{{ row[1] }}" required>
+            <input name="title" class="form-control" value="{{ row.title }}" required>
           </div>
           <div class="mb-3">
             <label class="form-label">Content</label>
-            <textarea name="content" rows="6" class="form-control" required>{{ row[2] }}</textarea>
+            <textarea name="content" rows="6" class="form-control" required>{{ row.content }}</textarea>
           </div>
           <button class="btn btn-warning" type="submit">Update</button>
           <a class="btn btn-secondary ms-2" href="{{ url_for('viewall') }}">Cancel</a>

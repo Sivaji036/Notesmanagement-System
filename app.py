@@ -1,5 +1,6 @@
 from flask import Flask,redirect,request,render_template,session,url_for,flash
-import pyodbc
+# import pyodbc
+import mysql.connector
 from werkzeug.security import generate_password_hash,check_password_hash
 from datetime import timedelta
 from flask_mail import Mail,Message
@@ -19,14 +20,15 @@ app.config['MAIL_PASSWORD']='dszz qlsu tvqc qwxo'
 mail=Mail(app)
 s=URLSafeTimedSerializer(app.secret_key)
 
-server='localhost\\SQLEXPRESS'
-username='sa'
-passward='ShivajiPSPK#36'
-database='chiru'    
+def get_db_connection() :
 
-conn_str=f'DRIVER={{ODBC Driver 17 for SQL Server}};server={server};database={database};uid={username};pwd={passward}'
-shivaji=pyodbc.connect(conn_str)
-Cursor=shivaji.cursor()
+    conn = mysql.connector.connect(
+        host="localhost",
+        user="root",       
+        password="ShivajiPSPK#36",       
+        database="notesdb" 
+    )
+    return conn
 
 @app.route('/')
 def home():
@@ -46,15 +48,17 @@ def register():
             return redirect('/register')
         
         hash_pass=generate_password_hash(password)
-
-        Cursor.execute("select * from users363 where username=? or email=?",(username,email))
-        row=Cursor.fetchone()
+        conn=get_db_connection()
+        cursor=conn.cursor()
+        cursor.execute("select * from users where username=%s or email=%s",(username,email))
+        row=cursor.fetchone()
         if row:
             flash('username and password already existed')
             return redirect('/login')
         
-        Cursor.execute('insert into users363 values(?,?,?)',(username,email,hash_pass))
-        shivaji.commit()
+        cursor.execute('INSERT INTO users (username, email, password) VALUES (%s, %s, %s)', (username, email, hash_pass))
+        conn.commit()
+        conn.close()
         flash('registration completed sucessfully','success')
         return redirect('/login')
     return render_template('register.html')
@@ -70,16 +74,18 @@ def login():
             flash("Please enter username and password.", "danger")
             return redirect('/login')
         
+        conn=get_db_connection()
+        cursor=conn.cursor(dictionary=True)
         
-        Cursor.execute('select * from users363 where username=?',(username,))
-        row=Cursor.fetchone()
+        cursor.execute('select * from users where username=%s',(username,))
+        row=cursor.fetchone()
 
-        if row and check_password_hash(row[3],password):
-            session['user_id']=row[0]
-            session['username']=row[1]
+        if row and check_password_hash(row['password'],password):
+            session['user_id']=row['id']
+            session['username']=row['username']
             session.permanent=True
             # Cursor.execute("INSERT INTO users (username) VALUES (?)", (username,))
-            flash(f"Welcome, {row[1]}!", "success")
+            flash(f"Welcome, {row['username']}!", "success")
             return redirect('/viewall')
         else:
             flash( "Invalid username or password.", "danger")
@@ -103,8 +109,10 @@ def Verify_email():
     if request.method=='POST':
         email=request.form['email'].strip()
 
-        Cursor.execute('select *from users363 where email=?',(email,))
-        row=Cursor.fetchone()
+        conn=get_db_connection()
+        cursor=conn.cursor(dictionary=True)
+        cursor.execute('select *from users where email=%s',(email,))
+        row=cursor.fetchone()
         if not row:
             return redirect('/forgot')
 
@@ -131,8 +139,11 @@ def Reset_password(token):
             return f'password and confirm password is not same <a href="/reset_password/{token}">Try again</a>'
         
         hassed_pwd=generate_password_hash(password)
-        Cursor.execute('update users363 set password=? where email=?',(hassed_pwd,email))
-        shivaji.commit()
+        conn=get_db_connection()
+        cursor=conn.cursor(dictionary=True)
+        cursor.execute('update users set password=%s where email=%s',(hassed_pwd,email))
+        conn.commit()
+        conn.close()
         return redirect('/login')
     return render_template('reset.html')
 
@@ -151,9 +162,12 @@ def addnote():
             flash('please fill all  fealds','danger')
             return redirect('/addnote')
         
-        Cursor.execute('insert into notess(title,content,user_id) values(?,?,?)',(title,content,user_id))
-        shivaji.commit()
-        # shivaji.close()
+
+        conn=get_db_connection()
+        cursor=conn.cursor(dictionary=True)
+        cursor.execute('insert into posts(title,content,user_id) values(%s,%s,%s)',(title,content,user_id))
+        conn.commit()
+        conn.close()
         flash('notes added sucess fully','success')
         return redirect('/viewall')
     return render_template('addnote.html')
@@ -165,8 +179,11 @@ def viewall():
         return redirect('/login')
     
     user_id=session['user_id']
-    Cursor.execute('select *from notess where user_id=?',(user_id,))
-    rows=Cursor.fetchall()
+
+    conn=get_db_connection()
+    cursor=conn.cursor(dictionary=True)
+    cursor.execute('select *from posts where user_id=%s',(user_id,))
+    rows=cursor.fetchall()
     # shivaji.close()
     return render_template('viewnote.html', rows1=rows)
 
@@ -177,9 +194,10 @@ def viewnotes(id):
         return redirect('/login')
     
     user_id=session['user_id']
-
-    Cursor.execute("select * from notess where id=? and user_id=?",(id,user_id))
-    row=Cursor.fetchone()
+    conn=get_db_connection()
+    cursor=conn.cursor(dictionary=True)
+    cursor.execute("select * from posts  where id=%s and user_id=%s",(id,user_id))
+    row=cursor.fetchone()
     if not row:
         flash('no notes')
         return redirect('/login')
@@ -190,14 +208,15 @@ def viewnotes(id):
 def updatenote(id):
     if 'user_id' not in session:
         flash('login first')
-        redirect('/login')
+        return redirect('/login')
 
    
 
     user_id=session['user_id']
-
-    Cursor.execute('select * from notess where id=? and user_id=?',(id,user_id))
-    row=Cursor.fetchone()
+    conn=get_db_connection()
+    cursor=conn.cursor(dictionary=True)
+    cursor.execute('select * from posts  where id=%s and user_id=%s',(id,user_id))
+    row=cursor.fetchone()
 
     if not row:
         flash('first add one notes')
@@ -209,9 +228,11 @@ def updatenote(id):
             flash('please fill all feilds first')
             return redirect(url_for ('updatenote',id=id))
         
-
-        Cursor.execute('update notess set title=? , content=? where id=? and user_id=?',(title,content,id,user_id))
-        shivaji.commit()
+        conn=get_db_connection()
+        cursor=conn.cursor(dictionary=True)
+        cursor.execute('update posts set title=%s , content=%s where id=%s and user_id=%s',(title,content,id,user_id))
+        conn.commit()
+        conn.close()
         flash('update completed sucessfully','success')
         return redirect(url_for('viewall'))
     return render_template('updatenote.html',row=row)
@@ -222,8 +243,11 @@ def deletenote(id):
         return redirect('/login')
     
     user_id=session['user_id']
-    Cursor.execute('delete from notess where id=? and user_id=?',(id,user_id))
-    shivaji.commit()
+    conn=get_db_connection()
+    cursor=conn.cursor(dictionary=True)
+    cursor.execute('DELETE FROM posts WHERE id=%s AND user_id=%s', (id, user_id))
+    conn.commit()
+    conn.close()
     flash('note deleted sucess fully','success')
 
     return redirect('/viewall')
@@ -243,8 +267,11 @@ def feedback():
     email=request.form['email'].strip()
     Message=request.form['message'].strip()
     
-    Cursor.execute('insert into Feedback(Name,Email,Message) values(?,?,?)',(name,email,Message))
-    shivaji.commit()
+    conn=get_db_connection()
+    cursor=conn.cursor(dictionary=True)
+    cursor.execute('INSERT INTO submissions (name, email,Message) VALUES (%s, %s, %s)', (name, email,Message))
+    conn.commit()
+    conn.close()
     flash('Thanks for your feedback','success')
     return redirect('/login')
 
@@ -254,12 +281,15 @@ def search():
         keyword=request.form['keyword'].strip()
 
         if not re.match("^[a-zA-Z0-9]+$",keyword):
-            flash("invalid pattern ")
+            flash("invalid pattern ",'danger')
+            return redirect('/search')
 
         id=session['user_id']
         search_keyword = f"%{keyword}%"
-        Cursor.execute('SELECT *FROM notess WHERE user_id = ? AND (title LIKE ? OR content LIKE ?);',(id,search_keyword,search_keyword))   
-        row=Cursor.fetchall()
+        conn=get_db_connection()
+        cursor=conn.cursor(dictionary=True)
+        cursor.execute('SELECT * FROM posts WHERE user_id = %s AND (title LIKE %s OR content LIKE %s);',(id,search_keyword,search_keyword))   
+        row=cursor.fetchall()
         if not row:
             flash('No data','danger')
         return render_template('result.html',rows1=row)
